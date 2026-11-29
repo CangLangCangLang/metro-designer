@@ -7,8 +7,10 @@ import {
   createLine,
   createStation,
   createSticker,
+  FUN_STATION_NAMES,
   nextLineColor,
   nextLineName,
+  randomLineName,
 } from '../model/factory'
 import { newId } from '../utils/id'
 
@@ -77,6 +79,8 @@ interface WorkStore {
 
   // ---- 线路 ----
   addLine(vehicle?: VehicleType): string
+  /** 一键生成一条示范线路：4 个好玩站名 + 小火车开跑，一次撤销即可回退 */
+  createInspirationLine(center: { lat: number; lng: number }, span: { lat: number; lng: number }): string
   renameLine(lineId: string, name: string): void
   setLineColor(lineId: string, color: string): void
   toggleLineVisible(lineId: string): void
@@ -222,6 +226,29 @@ export const useWorkStore = create<WorkStore>((set, get) => ({
       vehicle,
     )
     get().mutate((w) => ({ ...w, lines: [...w.lines, line] }))
+    return line.id
+  },
+
+  createInspirationLine(center, span) {
+    const { work } = get()
+    if (!work) return ''
+    const names = [...FUN_STATION_NAMES].sort(() => Math.random() - 0.5).slice(0, 4)
+    const offsets = [
+      { lat: 0.18, lng: -0.34 },
+      { lat: -0.13, lng: -0.11 },
+      { lat: 0.12, lng: 0.12 },
+      { lat: -0.17, lng: 0.34 },
+    ]
+    const stations = { ...work.stations }
+    const stationIds = offsets.map((o, i) => {
+      const st = createStation(names[i], center.lat + span.lat * o.lat, center.lng + span.lng * o.lng)
+      stations[st.id] = st
+      return st.id
+    })
+    const line = createLine(randomLineName(), nextLineColor(work.lines))
+    line.stationIds = stationIds
+    line.train.enabled = true
+    get().mutate((w) => ({ ...w, lines: [...w.lines, line], stations }))
     return line.id
   },
 

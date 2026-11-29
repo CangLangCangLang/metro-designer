@@ -6,6 +6,7 @@ import { loadWork } from '../store/persist'
 import { MapCanvas } from '../map/MapCanvas'
 import { Toolbar } from './Toolbar'
 import { BaseLayerPicker } from './BaseLayerPicker'
+import { MapQuickTools } from './MapQuickTools'
 import { LinePanel } from './LinePanel'
 import { TrainControls } from './TrainControls'
 import { SelectionBar } from './SelectionBar'
@@ -62,6 +63,7 @@ export function EditorPage() {
       <MapCanvas />
       <Toolbar />
       <BaseLayerPicker />
+      <MapQuickTools />
       <LinePanel />
       <TrainControls />
       <SelectionBar />

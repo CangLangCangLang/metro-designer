@@ -242,6 +242,22 @@ select {
   font-size: 14px;
 }
 
+/* 贴纸 / 灵感：常驻在图层按钮下方，工具栏收起也能点 */
+.quick-tools {
+  position: fixed;
+  top: 174px;
+  right: 10px;
+  z-index: 1009; /* 图层菜单展开时盖在它上面 */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quick-tool-on {
+  background: var(--primary);
+  color: #fff;
+}
+
 .layer-menu {
   position: absolute;
   top: 52px;

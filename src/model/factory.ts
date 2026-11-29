@@ -101,6 +101,17 @@ export function randomStationName(current?: string): string {
   return pool[Math.floor(Math.random() * pool.length)]
 }
 
+/** 线路名骰子用的一批好玩名字 */
+export const FUN_LINE_NAMES = [
+  '恐龙快线', '彩虹专线', '冰淇淋号', '火箭直达', '糖果专列', '星星线',
+  '海盗快车', '云朵号', '魔法专线', '小熊快线', '游乐场专列', '嘟嘟线',
+]
+
+export function randomLineName(current?: string): string {
+  const pool = FUN_LINE_NAMES.filter((n) => n !== current)
+  return pool[Math.floor(Math.random() * pool.length)]
+}
+
 export function createStation(name: string, lat: number, lng: number): Station {
   const icon = STATION_ICON_POOL[Math.floor(Math.random() * STATION_ICON_POOL.length)]
   return { id: newId(), name, lat, lng, icon }

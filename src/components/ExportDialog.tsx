@@ -215,7 +215,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
           </div>
           {bg === 'map' && (
             <div className="export-hint">
-              会按所选线路范围放大、并叠加上真实地图背景（地图正好覆盖这条线路的走向），底图用 CORS 安全样式以保证可保存。
+              会按所选线路范围放大、叠加上真实地图背景。想要卫星底图？先在右侧「图层」切到「卫星图（可导出）」；其他底图会统一用浅色图，保证能保存成图片。
             </div>
           )}
         </div>

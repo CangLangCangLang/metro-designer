@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useWorkStore } from '../store/workStore'
 import { useUIStore } from '../store/uiStore'
-import { LINE_COLORS } from '../model/factory'
+import { LINE_COLORS, randomLineName } from '../model/factory'
+import { playSound } from '../utils/sound'
 import { VEHICLE_LIST, vehicleOf } from '../model/vehicles'
 import {
   DEFAULT_FIRST_TRAIN,
@@ -319,17 +320,30 @@ export function LinePanel() {
                 </span>
               )}
               {editingId !== line.id && (
-                <span
-                  className="line-name"
-                  title="双击改名"
-                  onDoubleClick={(e) => {
-                    e.stopPropagation()
-                    setEditingId(line.id)
-                    setEditName(line.name)
-                  }}
-                >
-                  {line.name}
-                </span>
+                <>
+                  <span
+                    className="line-name"
+                    title="双击改名"
+                    onDoubleClick={(e) => {
+                      e.stopPropagation()
+                      setEditingId(line.id)
+                      setEditName(line.name)
+                    }}
+                  >
+                    {line.name}
+                  </span>
+                  <button
+                    className="icon-btn dice-btn"
+                    title="给线路随机起个好玩的名字"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      renameLine(line.id, randomLineName(line.name))
+                      playSound('dice')
+                    }}
+                  >
+                    🎲
+                  </button>
+                </>
               )}
             </div>
 

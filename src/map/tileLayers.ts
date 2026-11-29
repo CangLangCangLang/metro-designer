@@ -51,6 +51,16 @@ export const TILE_SOURCES: TileSource[] = [
     maxZoom: 18,
     corsSafe: false,
   },
+  {
+    // Esri 卫星影像允许跨域，带底图导出时不会偷偷换成浅色图
+    key: 'satellite-export',
+    name: '卫星图（可导出）',
+    emoji: '🌍🛰️',
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    attribution: 'Imagery &copy; Esri',
+    maxZoom: 19,
+    corsSafe: true,
+  },
 ]
 
 export const DEFAULT_TILE_KEY = 'gaode'
