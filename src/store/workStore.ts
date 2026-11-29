@@ -1,6 +1,7 @@
 import { create } from 'zustand'
-import type { Line, Sticker, StationExit, Work } from '../model/types'
+import type { Line, Sticker, StationExit, VehicleType, Work } from '../model/types'
 import { cleanupOrphanStations } from '../model/transfer'
+import { defaultLineName, defaultLineNumber, isDefaultLineName, VEHICLES } from '../model/vehicles'
 import {
   createFreehand,
   createLine,
@@ -75,18 +76,21 @@ interface WorkStore {
   redo(): void
 
   // ---- 线路 ----
-  addLine(): string
+  addLine(vehicle?: VehicleType): string
   renameLine(lineId: string, name: string): void
   setLineColor(lineId: string, color: string): void
   toggleLineVisible(lineId: string): void
   deleteLine(lineId: string): void
   setTrain(lineId: string, patch: Partial<Line['train']>): void
+  /** 切换交通工具：同步合适的默认时速/停站/线型，默认线路名跟着换叫法 */
+  setLineVehicle(lineId: string, vehicle: VehicleType): void
   /** 通用线路属性更新（线样式/路径模式/线路时速/区间时速/地上地下/运营时刻等） */
   updateLine(
     lineId: string,
     patch: Partial<
       Pick<
         Line,
+        | 'vehicle'
         | 'style'
         | 'pathMode'
         | 'speedKmh'
@@ -211,10 +215,11 @@ export const useWorkStore = create<WorkStore>((set, get) => ({
 
   // ---- 线路 ----
 
-  addLine() {
+  addLine(vehicle = 'metro') {
     const line = createLine(
-      nextLineName(get().work?.lines ?? []),
+      nextLineName(get().work?.lines ?? [], vehicle),
       nextLineColor(get().work?.lines ?? []),
+      vehicle,
     )
     get().mutate((w) => ({ ...w, lines: [...w.lines, line] }))
     return line.id
@@ -258,6 +263,26 @@ export const useWorkStore = create<WorkStore>((set, get) => ({
       }),
       false,
     )
+  },
+
+  setLineVehicle(lineId, vehicle) {
+    get().mutate((w) => ({
+      ...w,
+      lines: w.lines.map((l) => {
+        if (l.id !== lineId || l.vehicle === vehicle) return l
+        const meta = VEHICLES[vehicle]
+        const n = isDefaultLineName(l.name) ? defaultLineNumber(l.name) : null
+        return {
+          ...l,
+          vehicle,
+          name: n === null ? l.name : defaultLineName(vehicle, n),
+          speedKmh: meta.speedKmh,
+          dwellSeconds: meta.dwellSeconds,
+          style: meta.style,
+          pathMode: meta.pathMode,
+        }
+      }),
+    }))
   },
 
   updateLine(lineId, patch) {

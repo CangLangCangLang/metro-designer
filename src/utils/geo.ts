@@ -74,9 +74,9 @@ export function formatDistance(m: number): string {
 }
 
 /** 线路时速可循环档位 */
-export const LINE_SPEED_OPTIONS = [60, 80, 100, 120]
+export const LINE_SPEED_OPTIONS = [40, 60, 80, 100, 120, 200, 300]
 /** 区间时速循环档位（0 = 自动，跟随线路时速） */
-export const SEG_SPEED_OPTIONS = [0, 40, 60, 80, 100, 120]
+export const SEG_SPEED_OPTIONS = [0, 40, 60, 80, 100, 120, 200, 300]
 
 interface LineLike {
   stationIds: string[]
@@ -144,7 +144,7 @@ export function formatDuration(minutes: number): string {
 /** 默认每站停站时长（秒），真实地铁常见 30 秒左右 */
 export const DEFAULT_DWELL_SEC = 30
 /** 停站时长可选档位（秒） */
-export const DWELL_OPTIONS = [0, 20, 30, 45, 60]
+export const DWELL_OPTIONS = [0, 10, 20, 30, 45, 60]
 /** 默认首班车 / 末班车（未设置的线路按此展示） */
 export const DEFAULT_FIRST_TRAIN = '06:00'
 export const DEFAULT_LAST_TRAIN = '22:30'

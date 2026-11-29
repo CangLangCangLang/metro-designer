@@ -6,6 +6,7 @@ export type EditMode = 'browse' | 'draw' | 'adjust' | 'freehand'
 const BASE_LAYER_KEY = 'md:baseLayer'
 const TOOLBAR_COLLAPSED_KEY = 'md:toolbarCollapsed'
 const LINE_PANEL_COLLAPSED_KEY = 'md:linePanelCollapsed'
+const MUTED_KEY = 'md:muted'
 
 interface UIStore {
   mode: EditMode
@@ -29,6 +30,8 @@ interface UIStore {
   linePanelCollapsed: boolean
   /** 自动保存状态：saving 保存中 / saved 已保存（给用户安心反馈） */
   saveStatus: 'saving' | 'saved'
+  /** 趣味音效静音开关 */
+  muted: boolean
 
   setMode(mode: EditMode): void
   setActiveLine(id: string | null): void
@@ -44,6 +47,7 @@ interface UIStore {
   setToolbarCollapsed(collapsed: boolean): void
   setLinePanelCollapsed(collapsed: boolean): void
   setSaveStatus(status: 'saving' | 'saved'): void
+  setMuted(muted: boolean): void
   /** 切换作品/页面时复位瞬态 */
   resetTransient(): void
 }
@@ -64,6 +68,7 @@ export const useUIStore = create<UIStore>((set) => ({
   toolbarCollapsed: localStorage.getItem(TOOLBAR_COLLAPSED_KEY) !== '0',
   linePanelCollapsed: localStorage.getItem(LINE_PANEL_COLLAPSED_KEY) !== '0',
   saveStatus: 'saved',
+  muted: localStorage.getItem(MUTED_KEY) === '1',
 
   setMode: (mode) => set({ mode, placingStickerEmoji: null }),
   setActiveLine: (id) => set({ activeLineId: id }),
@@ -99,4 +104,8 @@ export const useUIStore = create<UIStore>((set) => ({
       mode: 'draw',
     }),
   setSaveStatus: (status) => set({ saveStatus: status }),
+  setMuted: (muted) => {
+    localStorage.setItem(MUTED_KEY, muted ? '1' : '0')
+    set({ muted })
+  },
 }))

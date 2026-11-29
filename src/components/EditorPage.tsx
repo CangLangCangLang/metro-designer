@@ -5,12 +5,15 @@ import { useUIStore } from '../store/uiStore'
 import { loadWork } from '../store/persist'
 import { MapCanvas } from '../map/MapCanvas'
 import { Toolbar } from './Toolbar'
+import { BaseLayerPicker } from './BaseLayerPicker'
 import { LinePanel } from './LinePanel'
 import { TrainControls } from './TrainControls'
 import { SelectionBar } from './SelectionBar'
 import { StickerPalette } from './StickerPalette'
 import { PlacingHint } from './PlacingHint'
 import { EditorHint } from './EditorHint'
+import { FunFeedback } from './FunFeedback'
+import { UndoToast } from './UndoToast'
 
 export function EditorPage() {
   const { workId } = useParams<{ workId: string }>()
@@ -58,12 +61,15 @@ export function EditorPage() {
     <div className="editor-page">
       <MapCanvas />
       <Toolbar />
+      <BaseLayerPicker />
       <LinePanel />
       <TrainControls />
       <SelectionBar />
       <StickerPalette />
       <PlacingHint />
       <EditorHint />
+      <UndoToast />
+      <FunFeedback />
     </div>
   )
 }

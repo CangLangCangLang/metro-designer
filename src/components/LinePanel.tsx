@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useWorkStore } from '../store/workStore'
 import { useUIStore } from '../store/uiStore'
 import { LINE_COLORS } from '../model/factory'
+import { VEHICLE_LIST, vehicleOf } from '../model/vehicles'
 import {
   DEFAULT_FIRST_TRAIN,
   DEFAULT_LAST_TRAIN,
@@ -195,6 +196,7 @@ export function LinePanel() {
   const toggleLineVisible = useWorkStore((s) => s.toggleLineVisible)
   const deleteLine = useWorkStore((s) => s.deleteLine)
   const setTrain = useWorkStore((s) => s.setTrain)
+  const setLineVehicle = useWorkStore((s) => s.setLineVehicle)
   const updateLine = useWorkStore((s) => s.updateLine)
   const activeLineId = useUIStore((s) => s.activeLineId)
   const setActiveLine = useUIStore((s) => s.setActiveLine)
@@ -223,8 +225,8 @@ export function LinePanel() {
     )
   }
 
-  const handleNewLine = () => {
-    const id = addLine()
+  const handleNewLine = (vehicle: 'metro' | 'bus' | 'rail') => {
+    const id = addLine(vehicle)
     setActiveLine(id)
     setMode('draw')
   }
@@ -234,9 +236,6 @@ export function LinePanel() {
       <div className="line-panel-header">
         <span className="line-panel-title">🚇 我的线路</span>
         <div className="line-panel-header-btns">
-          <button className="btn btn-primary btn-sm" onClick={handleNewLine}>
-            ➕ 新线路
-          </button>
           <button
             className="icon-btn"
             onClick={() => setLinePanelCollapsed(true)}
@@ -247,18 +246,31 @@ export function LinePanel() {
         </div>
       </div>
 
+      <div className="new-line-types" onClick={(e) => e.stopPropagation()}>
+        <button className="btn btn-primary btn-sm" onClick={() => handleNewLine('metro')}>
+          🚇 地铁
+        </button>
+        <button className="btn btn-sm" onClick={() => handleNewLine('bus')}>
+          🚌 公交
+        </button>
+        <button className="btn btn-sm" onClick={() => handleNewLine('rail')}>
+          🚄 高铁
+        </button>
+      </div>
+
       {work.lines.length === 0 && (
         <div className="line-panel-empty">
           还没有线路哦～
           <br />
-          点「➕ 新线路」开始设计吧！
+          点上面的地铁 / 公交 / 高铁，开始设计吧！
         </div>
       )}
 
       {work.lines.map((line) => {
         const km = lineLengthMeters(line, work.stations)
-        const style = line.style ?? 'solid'
-        const pathMode = line.pathMode ?? 'straight'
+        const meta = vehicleOf(line)
+        const style = line.style ?? meta.style
+        const pathMode = line.pathMode ?? meta.pathMode
         const groundDefault = line.defaultGround ?? 'ground'
         const hasRoute = line.stationIds.length >= 2
         const totalMin = hasRoute ? tripMinutesWithDwell(line, work.stations) : 0
@@ -302,6 +314,11 @@ export function LinePanel() {
                   }}
                 />
               ) : (
+                <span className="line-vehicle-badge" title={meta.label}>
+                  {meta.emoji}
+                </span>
+              )}
+              {editingId !== line.id && (
                 <span
                   className="line-name"
                   title="双击改名"
@@ -338,13 +355,6 @@ export function LinePanel() {
                 {line.visible ? '👁️' : '🚫'}
               </button>
               <button
-                className={`icon-btn ${line.train.enabled ? 'icon-btn-on' : ''}`}
-                title={line.train.enabled ? '列车停运' : '列车开跑'}
-                onClick={() => setTrain(line.id, { enabled: !line.train.enabled })}
-              >
-                🚂
-              </button>
-              <button
                 className="icon-btn"
                 title="重命名"
                 onClick={() => {
@@ -367,6 +377,27 @@ export function LinePanel() {
               className="line-card-section"
               onClick={(e) => e.stopPropagation()}
             >
+              <button
+                className={`train-run-btn ${line.train.enabled ? 'train-run-on' : ''}`}
+                disabled={!hasRoute}
+                onClick={() => setTrain(line.id, { enabled: !line.train.enabled })}
+              >
+                {line.train.enabled ? '⏸️ 小火车停下' : `▶️ ${meta.emoji} 出发！`}
+              </button>
+
+              <div className="section-label">交通工具</div>
+              <div className="seg-group">
+                {VEHICLE_LIST.map((v) => (
+                  <button
+                    key={v.key}
+                    className={`pill-btn ${meta.key === v.key ? 'pill-on' : ''}`}
+                    onClick={() => setLineVehicle(line.id, v.key)}
+                  >
+                    {v.emoji} {v.label}
+                  </button>
+                ))}
+              </div>
+
               <div className="section-label">线型</div>
               <div className="seg-group">
                 <button

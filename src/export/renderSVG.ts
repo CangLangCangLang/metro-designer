@@ -11,6 +11,7 @@ import {
   tripMinutesWithDwell,
 } from '../utils/geo'
 import { lineSegments } from '../utils/lineSegments'
+import { vehicleOf } from '../model/vehicles'
 
 export interface ExportOptions {
   background: 'white' | 'transparent' | 'map'
@@ -332,7 +333,7 @@ export function exportWorkToSVG(
       parts2.push(`首班 ${first}`, `末班 ${last}`)
       return {
         color: l.color,
-        text: `${l.name}（${l.stationIds.length}站 · ${formatDistance(lineLengthMeters(l, work.stations))}）`,
+        text: `${vehicleOf(l).emoji} ${l.name}（${l.stationIds.length}站 · ${formatDistance(lineLengthMeters(l, work.stations))}）`,
         sub: parts2.join(' ｜ '),
       }
     })

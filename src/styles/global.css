@@ -204,6 +204,105 @@ select {
   outline: 2px solid var(--primary);
 }
 
+/* ---------- 常驻图层切换 ---------- */
+
+.layer-switcher {
+  position: fixed;
+  top: 120px;
+  right: 10px;
+  z-index: 1010;
+  font-size: 14px;
+}
+
+.layer-switcher-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.layer-switcher-btn:hover {
+  transform: scale(1.05);
+}
+
+.layer-switcher-icon {
+  font-size: 19px;
+}
+
+.layer-switcher-text {
+  font-size: 14px;
+}
+
+.layer-menu {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  width: 180px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.layer-menu-title {
+  padding: 4px 8px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-light);
+}
+
+.layer-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.layer-option:hover {
+  background: rgba(79, 124, 255, 0.1);
+}
+
+.layer-option-active {
+  background: rgba(79, 124, 255, 0.16);
+}
+
+.layer-option-emoji {
+  width: 22px;
+  font-size: 18px;
+}
+
+.layer-option-name {
+  flex: 1;
+}
+
+.layer-option-check {
+  color: var(--primary);
+  font-size: 16px;
+  font-weight: 700;
+}
+
 .mode-group {
   display: flex;
   gap: 4px;
@@ -1990,6 +2089,170 @@ select {
   .train-count {
     display: none;
   }
+}
+
+/* ---------- 儿童趣味反馈与交通类型 ---------- */
+
+.new-line-types {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.new-line-types .btn {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 4px;
+  font-size: 13px;
+}
+
+.line-vehicle-badge {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.train-run-btn {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 10px;
+  border: none;
+  border-radius: 12px;
+  background: rgba(79, 124, 255, 0.14);
+  color: var(--primary-dark);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.train-run-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.train-run-on {
+  background: rgba(29, 158, 117, 0.16);
+  color: #0f6e56;
+}
+
+.dice-btn {
+  white-space: nowrap;
+}
+
+.undo-toast {
+  position: fixed;
+  bottom: 130px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1020;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: var(--shadow);
+  font-size: 14px;
+  white-space: nowrap;
+  animation: hint-pop 0.25s ease;
+}
+
+.fun-sound-toggle {
+  position: fixed;
+  right: 12px;
+  bottom: 150px;
+  z-index: 960;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow);
+  font-size: 20px;
+}
+
+.fun-toast {
+  position: fixed;
+  top: 150px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1020;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: var(--shadow);
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  animation: hint-pop 0.25s ease;
+}
+
+.fun-toast-emoji {
+  font-size: 22px;
+}
+
+.fun-burst {
+  position: fixed;
+  z-index: 1020;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.fun-burst span {
+  position: absolute;
+  font-size: 22px;
+  animation: fun-burst 0.8s ease-out forwards;
+}
+
+.fun-burst span:nth-child(1) {
+  --dx: -28px;
+  --dy: -34px;
+}
+.fun-burst span:nth-child(2) {
+  --dx: 4px;
+  --dy: -44px;
+}
+.fun-burst span:nth-child(3) {
+  --dx: 30px;
+  --dy: -26px;
+}
+
+@keyframes fun-burst {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1.2);
+  }
+}
+
+.editor-hint-steps {
+  padding: 18px 24px;
+  text-align: left;
+}
+
+.editor-hint-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.editor-hint-step.step-done {
+  color: var(--primary-dark);
+}
+
+.editor-hint-foot {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-light);
 }
 
 @media (max-width: 640px) {

@@ -1,6 +1,7 @@
-import type { FreehandStroke, Line, Station, Sticker, Work } from './types'
+import type { FreehandStroke, Line, Station, Sticker, VehicleType, Work } from './types'
 import { newId } from '../utils/id'
 import { DEFAULT_DWELL_SEC, DEFAULT_FIRST_TRAIN, DEFAULT_LAST_TRAIN } from '../utils/geo'
+import { defaultLineName, VEHICLES } from './vehicles'
 
 /** 儿童友好线路调色板（参照真实地铁常用色 + 高区分度补充色，共 24 种） */
 export const LINE_COLORS = [
@@ -30,16 +31,16 @@ export const LINE_COLORS = [
   '#90A4AE', // 蓝灰
 ]
 
-/** 生成下一个线路默认名：1号线、2号线……（跳过已占用的数字） */
-export function nextLineName(lines: Line[]): string {
+/** 生成下一个线路默认名：1号线 / 1路公交 / G1次（跳过已占用的数字） */
+export function nextLineName(lines: Line[], vehicle: VehicleType = 'metro'): string {
   const used = new Set<number>()
   for (const l of lines) {
-    const m = l.name.match(/^(\d+)号线$/)
+    const m = l.name.match(/^(\d+)(?:号线|路公交)$/) ?? l.name.match(/^G(\d+)次$/)
     if (m) used.add(parseInt(m[1], 10))
   }
   let n = 1
   while (used.has(n)) n++
-  return `${n}号线`
+  return defaultLineName(vehicle, n)
 }
 
 /** 生成下一个线路默认色：取调色板中使用次数最少的颜色 */
@@ -58,19 +59,21 @@ export function nextLineColor(lines: Line[]): string {
   return best
 }
 
-export function createLine(name: string, color: string): Line {
+export function createLine(name: string, color: string, vehicle: VehicleType = 'metro'): Line {
+  const meta = VEHICLES[vehicle]
   return {
     id: newId(),
     name,
     color,
     stationIds: [],
     visible: true,
+    vehicle,
     train: { enabled: false, speed: 2, mode: 'pingpong' },
-    style: 'solid',
-    pathMode: 'straight',
-    speedKmh: 80,
+    style: meta.style,
+    pathMode: meta.pathMode,
+    speedKmh: meta.speedKmh,
     defaultGround: 'ground',
-    dwellSeconds: DEFAULT_DWELL_SEC,
+    dwellSeconds: meta.dwellSeconds,
     firstTrain: DEFAULT_FIRST_TRAIN,
     lastTrain: DEFAULT_LAST_TRAIN,
   }
@@ -85,6 +88,18 @@ export const STATION_ICON_POOL = [
   '🏛️', '🎠', '🏬', '⛲', '🍔', '☕',
   '🛒', '⛽', '🏯', '🗽',
 ]
+
+/** 孩子会喜欢的站名池：点骰子随机换一个，不满意再自己改 */
+export const FUN_STATION_NAMES = [
+  '恐龙园', '冰淇淋站', '火箭场', '糖果屋', '大城堡', '星星广场',
+  '小熊公园', '彩虹桥', '海盗船', '机器人城', '云朵站', '游乐场',
+  '海底世界', '魔法学院', '足球场', '动物园', '披萨店', '图书馆',
+]
+
+export function randomStationName(current?: string): string {
+  const pool = FUN_STATION_NAMES.filter((n) => n !== current)
+  return pool[Math.floor(Math.random() * pool.length)]
+}
 
 export function createStation(name: string, lat: number, lng: number): Station {
   const icon = STATION_ICON_POOL[Math.floor(Math.random() * STATION_ICON_POOL.length)]
@@ -129,14 +144,15 @@ export function createWork(
 
 /** 旧版本作品数据补默认值（加载/导入时调用，原地修改并返回）。
  *  通过 schemaVersion 做前向迁移，保证老作品在新版本里不丢不乱。 */
-export const CURRENT_SCHEMA_VERSION = 3
+export const CURRENT_SCHEMA_VERSION = 4
 
 export function normalizeWork(work: Work): Work {
   const from = work.schemaVersion ?? 1
   for (const line of work.lines) {
-    line.style ??= 'solid'
-    line.pathMode ??= 'straight'
-    line.speedKmh ??= 80
+    line.vehicle ??= 'metro'
+    line.style ??= VEHICLES[line.vehicle].style
+    line.pathMode ??= VEHICLES[line.vehicle].pathMode
+    line.speedKmh ??= VEHICLES[line.vehicle].speedKmh
     line.defaultGround ??= 'ground'
     // v3：运营时刻（停站时长 / 首末班车）。仅补默认值，不覆盖用户已设置的值
     line.dwellSeconds ??= DEFAULT_DWELL_SEC

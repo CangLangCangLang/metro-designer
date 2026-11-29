@@ -44,6 +44,9 @@ function MapEvents() {
         }
         const snap = findSnapStation(map, work, e.latlng, [lineId])
         addStation(lineId, e.latlng.lat, e.latlng.lng, snap?.id)
+        window.dispatchEvent(
+          new CustomEvent<{ latlng: L.LatLng }>('md:station-added', { detail: { latlng: e.latlng } }),
+        )
         return
       }
 

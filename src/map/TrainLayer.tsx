@@ -5,6 +5,8 @@ import { useWorkStore } from '../store/workStore'
 import { useUIStore } from '../store/uiStore'
 import { buildRouteGeom, pointAtDistance, type RouteGeom } from './routeGeom'
 import { metersPerPixel } from '../utils/geo'
+import { vehicleOf } from '../model/vehicles'
+import { playSound } from '../utils/sound'
 
 /** 时速→屏幕速度换算系数：80km/h 在 1x 播放倍率下约 170px/s（任何缩放级别速度感一致） */
 const PX_PER_KMH = 2.1
@@ -17,10 +19,10 @@ interface TrainRuntime {
   lineId: string
 }
 
-function trainIcon(color: string) {
+function trainIcon(color: string, emoji: string) {
   return L.divIcon({
     className: 'train-marker',
-    html: `<div class="train-token" style="--c:${color}"><div class="train-bob"><div class="train-arrow"></div><span class="train-emoji">🚇</span></div></div>`,
+    html: `<div class="train-token" style="--c:${color}"><div class="train-bob"><div class="train-arrow"></div><span class="train-emoji">${emoji}</span></div></div>`,
     iconSize: [44, 44],
     iconAnchor: [22, 22],
   })
@@ -52,18 +54,28 @@ export function TrainLayer() {
     for (const line of activeLines) {
       const geom = buildRouteGeom(line, work!.stations)
       if (geom.total < 1) continue
+      const emoji = vehicleOf(line).emoji
       const existing = trains.get(line.id)
       if (existing) {
         existing.geom = geom
         existing.dist = Math.min(existing.dist, geom.total)
-        existing.marker.setIcon(trainIcon(line.color))
+        existing.marker.setIcon(trainIcon(line.color, emoji))
       } else {
         const marker = L.marker([geom.pts[0].lat, geom.pts[0].lng], {
-          icon: trainIcon(line.color),
-          interactive: false,
+          icon: trainIcon(line.color, emoji),
+          interactive: true,
           keyboard: false,
           zIndexOffset: 1000,
         }).addTo(map)
+        marker.on('click', () => {
+          const current = useWorkStore.getState().work?.lines.find((l) => l.id === line.id)
+          playSound('honk')
+          window.dispatchEvent(
+            new CustomEvent('md:honk', {
+              detail: { emoji: current ? vehicleOf(current).emoji : emoji },
+            }),
+          )
+        })
         trains.set(line.id, { marker, geom, dist: 0, dir: 1, lineId: line.id })
       }
     }

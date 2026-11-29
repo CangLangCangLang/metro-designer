@@ -4,7 +4,6 @@ import { useWorkStore } from '../store/workStore'
 import { saveWorkNow } from '../store/persist'
 import { useUIStore, type EditMode } from '../store/uiStore'
 import { CityPicker } from './CityPicker'
-import { BaseLayerPicker } from './BaseLayerPicker'
 import { ExportDialog } from './ExportDialog'
 
 const MODES: { key: EditMode; emoji: string; label: string; hint: string }[] = [
@@ -108,7 +107,6 @@ export function Toolbar() {
           title="作品名字"
         />
         <CityPicker />
-        <BaseLayerPicker />
         <span
           className={`save-status ${saveStatus}`}
           title={saveStatus === 'saving' ? '正在自动保存到本机' : '已自动保存到本机，刷新不丢'}

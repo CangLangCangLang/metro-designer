@@ -24,9 +24,9 @@ export function TrainControls() {
       <button
         className="btn btn-primary"
         onClick={() => setTrainPlaying(!trainPlaying)}
-        title={trainPlaying ? '全部停运' : '全部开跑'}
+        title={trainPlaying ? '全部小火车停下' : '全部小火车出发'}
       >
-        {trainPlaying ? '⏸️' : '▶️'}
+        {trainPlaying ? '⏸️ 停下' : '▶️ 出发！'}
       </button>
       <div className="speed-group">
         {SCALES.map((s) => (

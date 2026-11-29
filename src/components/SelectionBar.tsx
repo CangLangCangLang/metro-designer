@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { useWorkStore } from '../store/workStore'
 import { useUIStore } from '../store/uiStore'
 import { linesOfStation } from '../model/transfer'
+import { randomStationName } from '../model/factory'
+import { playSound } from '../utils/sound'
 
 /** 可选站点图标：按场景分组的「多层菜单」，避免一屏挤太多 emoji */
 const ICON_GROUPS: { key: string; label: string; icons: string[] }[] = [
@@ -101,6 +103,18 @@ export function SelectionBar() {
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
           placeholder="给车站起个名字"
         />
+        <button
+          className="btn btn-sm dice-btn"
+          title="随机起个好玩的站名"
+          onClick={() => {
+            const name = randomStationName(station.name)
+            setNameDraft(name)
+            renameStation(station.id, name)
+            playSound('dice')
+          }}
+        >
+          🎲 起名
+        </button>
 
         {isTransferStation && (
           <span className="transfer-badge" title="这是换乘站，同时属于多条线路">

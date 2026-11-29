@@ -25,6 +25,8 @@ export interface Station {
 
 export type TrainSpeed = 1 | 2 | 3
 export type TrainMode = 'loop' | 'pingpong'
+/** 线路交通工具：地铁 / 公交 / 高铁 */
+export type VehicleType = 'metro' | 'bus' | 'rail'
 
 /** 线样式：solid 实线 / dashed 虚线（规划中的线路） */
 export type LineStyle = 'solid' | 'dashed'
@@ -38,6 +40,8 @@ export interface Line {
   /** 有序站点 id 列表，引用共享站点池 */
   stationIds: string[]
   visible: boolean
+  /** 交通工具类型，默认 metro（旧作品缺字段按地铁处理） */
+  vehicle?: VehicleType
   train: {
     enabled: boolean
     speed: TrainSpeed

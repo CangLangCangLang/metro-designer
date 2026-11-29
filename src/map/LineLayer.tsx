@@ -4,6 +4,7 @@ import type { Work } from '../model/types'
 import { lineSegments } from '../utils/lineSegments'
 import { useWorkStore } from '../store/workStore'
 import { useUIStore } from '../store/uiStore'
+import { vehicleOf } from '../model/vehicles'
 
 /**
  * 线路层：每条线按「站间区间」分别渲染（白描边 casing + 彩色线芯）。
@@ -23,7 +24,10 @@ export function LineLayer({ work }: { work: Work }) {
         .map((line) => {
           const parts = lineSegments(line, work.stations)
           if (parts.length === 0) return null
-          const lineDashed = (line.style ?? 'solid') === 'dashed'
+          const meta = vehicleOf(line)
+          const lineDashed = (line.style ?? meta.style) === 'dashed'
+          const coreW = meta.coreWeight
+          const casingW = coreW + 4
           return (
             <Fragment key={line.id}>
               {parts.map((part) => {
@@ -36,7 +40,7 @@ export function LineLayer({ work }: { work: Work }) {
                       positions={part.pts}
                       pathOptions={{
                         color: under ? '#4b5563' : '#ffffff',
-                        weight: under ? 8 : 9,
+                        weight: under ? casingW - 1 : casingW,
                         opacity: under ? 0.65 : 0.9,
                         lineCap: 'round',
                         lineJoin: 'round',
@@ -48,7 +52,7 @@ export function LineLayer({ work }: { work: Work }) {
                       positions={part.pts}
                       pathOptions={{
                         color: line.color,
-                        weight: under ? 4 : 5,
+                        weight: under ? coreW - 1 : coreW,
                         opacity: under ? 0.8 : 1,
                         lineCap: 'round',
                         lineJoin: 'round',
