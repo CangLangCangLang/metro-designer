@@ -17,7 +17,7 @@ function formatTime(ts: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-/** 作品画廊：首页，管理所有地铁图作品 */
+/** 作品画廊：首页，管理所有线路图作品 */
 export function GalleryPage() {
   const navigate = useNavigate()
   const [items, setItems] = useState<WorkIndexItem[]>([])
@@ -40,7 +40,7 @@ export function GalleryPage() {
 
   const handleCreate = async () => {
     const city = cityByKey(newCity) ?? CITIES[0]
-    const name = newName.trim() || `我的${city.name}地铁`
+    const name = newName.trim() || `我的${city.name}线路图`
     const work = createWork(name, city.key, { lat: city.center[0], lng: city.center[1] }, city.zoom)
     await saveWorkNow(work)
     navigate(`/editor/${work.id}`)
@@ -81,14 +81,14 @@ export function GalleryPage() {
     <div className="gallery-page">
       <header className="gallery-header">
         <h1 className="gallery-title">
-          <span className="gallery-title-emoji">🚇</span> 我的地铁设计师
+          <span className="gallery-title-emoji">🚇</span> 我的线路设计师
         </h1>
-        <p className="gallery-subtitle">画出属于你自己的地铁线路图，打印出来贴在房间里吧！</p>
+        <p className="gallery-subtitle">画地铁、公交、高铁都行！画出属于你自己的线路图，打印出来贴在房间里吧～</p>
       </header>
 
       <div className="gallery-actions">
         <button className="btn btn-primary btn-big" onClick={() => setNewOpen(true)}>
-          ➕ 新建地铁图
+          ➕ 新建线路图
         </button>
         <button className="btn btn-big" onClick={() => fileInputRef.current?.click()}>
           📂 导入作品文件
@@ -117,7 +117,7 @@ export function GalleryPage() {
         <div className="gallery-empty">
           <div className="gallery-empty-emoji">🗺️</div>
           <p>还没有作品哦～</p>
-          <p>点上面的「➕ 新建地铁图」，设计你的第一条地铁线吧！</p>
+          <p>点上面的「➕ 新建线路图」，设计你的第一条线路吧！</p>
         </div>
       ) : (
         <div className="gallery-grid">
@@ -133,7 +133,7 @@ export function GalleryPage() {
               <div className="work-info" onClick={() => navigate(`/editor/${item.id}`)}>
                 <div className="work-name">{item.name}</div>
                 <div className="work-meta">
-                  🚇 {item.lineCount} 条线 · 📍 {item.stationCount} 站
+                  🛤️ {item.lineCount} 条线 · 📍 {item.stationCount} 站
                 </div>
                 <div className="work-meta">🕐 {formatTime(item.updatedAt)}</div>
               </div>
@@ -173,14 +173,14 @@ export function GalleryPage() {
       {newOpen && (
         <div className="dialog-mask" onClick={() => setNewOpen(false)}>
           <div className="dialog" onClick={(e) => e.stopPropagation()}>
-            <div className="dialog-title">➕ 新建地铁图</div>
+            <div className="dialog-title">➕ 新建线路图</div>
             <label className="dialog-field">
               <span>叫什么名字？</span>
               <input
                 className="dialog-input"
                 value={newName}
                 autoFocus
-                placeholder="比如：我的北京地铁"
+                placeholder="比如：我的北京线路图"
                 onChange={(e) => setNewName(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && void handleCreate()}
               />

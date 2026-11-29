@@ -10,7 +10,7 @@ export function exportWorkToJson(work: Work): void {
     exportedAt: new Date().toISOString(),
     work,
   }
-  downloadText(JSON.stringify(file, null, 2), `我的地铁-${safeFilename(work.name)}.json`)
+  downloadText(JSON.stringify(file, null, 2), `我的线路图-${safeFilename(work.name)}.json`)
 }
 
 function assert(cond: unknown, msg: string): asserts cond {
@@ -27,7 +27,7 @@ export function parseWorkFile(text: string): Work {
   }
   assert(typeof data === 'object' && data !== null, '文件内容格式不对')
   const file = data as Partial<WorkFile>
-  assert(file.app === 'metro-designer', '这不是「我的地铁设计师」的作品文件')
+  assert(file.app === 'metro-designer', '这不是「我的线路设计师」的作品文件')
   assert(file.version === 1, '文件版本不支持')
   const w = file.work
   assert(typeof w === 'object' && w !== null, '作品数据缺失')

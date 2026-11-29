@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { pinyin } from 'pinyin-pro'
-import { CITIES, type CityPreset } from '../data/cities'
+import { CITIES, cityByKey, type CityPreset } from '../data/cities'
 import { mapRef } from '../map/mapRef'
+import { useWorkStore } from '../store/workStore'
 
 /** 预计算每个城市的拼音（首字母 + 全拼），支持 'lz' / 'lanzhou' 搜索 */
 interface CityWithPinyin {
@@ -49,6 +50,7 @@ export function CityPicker() {
   const [query, setQuery] = useState('')
   const [searching, setSearching] = useState(false)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
 
   const filtered = useMemo(() => CITY_INDEX.filter((c) => matchCity(c, query)), [query])
 
@@ -57,6 +59,38 @@ export function CityPicker() {
     setOpen(false)
     setQuery('')
     setError('')
+    setNotice('')
+  }
+
+  /** 内置城市：还没放站就同步改作品城市；已有站只移动地图，不动作品城市 */
+  const chooseCity = (city: CityPreset) => {
+    const { work, mutate } = useWorkStore.getState()
+    if (!work || Object.keys(work.stations).length === 0) {
+      if (work) {
+        const oldCityName = cityByKey(work.cityKey)?.name
+        const isDefaultName =
+          !!oldCityName &&
+          [ `我的${oldCityName}地铁`, `我的${oldCityName}地铁图`, `我的${oldCityName}线路图` ].includes(work.name)
+        mutate(
+          (w) => ({
+            ...w,
+            cityKey: city.key,
+            view: { lat: city.center[0], lng: city.center[1], zoom: city.zoom },
+            name: isDefaultName ? `我的${city.name}线路图` : w.name,
+          }),
+          false,
+        )
+      }
+      flyTo(city.center, city.zoom)
+      return
+    }
+    // 已有作品内容：只把地图飞过去，城市/文件名保持不变
+    mapRef.current?.flyTo(city.center, city.zoom, { duration: 1.2 })
+    setNotice('作品里已经有车站啦，这次只把地图移过去，作品城市不变～')
+    window.setTimeout(() => {
+      setOpen(false)
+      setNotice('')
+    }, 2200)
   }
 
   const handleOnlineSearch = async () => {
@@ -87,7 +121,7 @@ export function CityPicker() {
       {open && (
         <div className="dialog-mask" onClick={() => setOpen(false)}>
           <div className="dialog dialog-city" onClick={(e) => e.stopPropagation()}>
-            <div className="dialog-title">🏙️ 想去哪个城市修地铁？</div>
+            <div className="dialog-title">🏙️ 想去哪个城市画线路？</div>
             <input
               className="dialog-input"
               autoFocus
@@ -100,8 +134,7 @@ export function CityPicker() {
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   if (filtered.length > 0) {
-                    const c = filtered[0].city
-                    flyTo(c.center, c.zoom)
+                    chooseCity(filtered[0].city)
                   } else {
                     void handleOnlineSearch()
                   }
@@ -110,13 +143,14 @@ export function CityPicker() {
             />
 
             {error && <div className="city-search-error">😢 {error}</div>}
+            {notice && <div className="city-notice">ℹ️ {notice}</div>}
 
             <div className="city-grid">
               {filtered.slice(0, MAX_RENDER).map(({ city }) => (
                 <button
                   key={city.key}
                   className="city-item"
-                  onClick={() => flyTo(city.center, city.zoom)}
+                  onClick={() => chooseCity(city)}
                 >
                   {city.name}
                 </button>

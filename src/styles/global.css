@@ -1,4 +1,4 @@
-/* ========== 我的地铁设计师 · 全局样式（儿童友好） ========== */
+/* ========== 我的线路设计师 · 全局样式（儿童友好） ========== */
 
 :root {
   --primary: #4f7cff;
@@ -1278,6 +1278,16 @@ select {
   font-weight: 600;
 }
 
+.city-notice {
+  margin: 10px 0;
+  padding: 10px 14px;
+  background: #eef6ff;
+  border-radius: 10px;
+  color: var(--primary-dark);
+  font-size: 14px;
+  font-weight: 600;
+}
+
 /* ---------- 贴纸放置提示 ---------- */
 
 .placing-hint {
@@ -1408,6 +1418,33 @@ select {
   pointer-events: none; /* 不挡地图点击 */
   animation: hint-pop 0.35s ease;
   max-width: min(420px, calc(100vw - 40px));
+}
+
+.editor-hint-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: #f0f2f7;
+  color: var(--text-light);
+  font-size: 18px;
+  line-height: 26px;
+  cursor: pointer;
+  pointer-events: auto; /* 父级不挡地图，只有这个按钮可点 */
+}
+
+.editor-hint-close:hover {
+  background: var(--primary);
+  color: #fff;
+}
+
+.editor-hint-fade {
+  opacity: 0;
+  transform: translate(-50%, -44%);
+  transition: opacity 0.9s ease, transform 0.9s ease;
 }
 
 .editor-hint-emoji {

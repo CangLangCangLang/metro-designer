@@ -18,9 +18,9 @@ export interface ExportOptions {
   showLegend: boolean
   showStickers: boolean
   showTitle: boolean
-  /** 导出范围：仅导出指定线路（按地铁导出）；不传则导出全部可见线路 */
+  /** 导出范围：仅导出指定线路（按线路导出）；不传则导出全部可见线路 */
   scope?: { lineIds?: string[] }
-  /** 标题覆盖（按地铁导出时填线路名） */
+  /** 标题覆盖（按线路导出时填线路名） */
   titleOverride?: string
 }
 
@@ -432,7 +432,7 @@ export function exportWorkToSVG(
     const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
     parts.push(
       `<text x="36" y="72" font-size="${TITLE_FONT}" font-weight="bold" fill="#222222" paint-order="stroke" stroke="#ffffff" stroke-width="8">${esc(titleText)}</text>`,
-      `<text x="38" y="112" font-size="24" fill="#888888">${dateStr} · 我的地铁设计师</text>`,
+      `<text x="38" y="112" font-size="24" fill="#888888">${dateStr} · 我的线路设计师</text>`,
     )
   }
 

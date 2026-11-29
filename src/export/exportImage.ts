@@ -1,6 +1,6 @@
 /**
  * 导出图像合成：把地铁线路 SVG 与地图底图背景合成为 PNG / SVG。
- * 支持「整体导出」与「按地铁（每条线路单独）」两种范围（由 opts.scope 控制）。
+ * 支持「整体导出」与「按线路（每条线路单独）」两种范围（由 opts.scope 控制）。
  */
 import type { Work } from '../model/types'
 import { exportWorkToSVG, type ExportOptions } from './renderSVG'

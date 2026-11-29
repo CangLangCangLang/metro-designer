@@ -52,7 +52,7 @@ export function EditorPage() {
     return (
       <div className="page-loading">
         <div className="page-loading-emoji">🚇</div>
-        <div>正在打开你的地铁图…</div>
+        <div>正在打开你的线路图…</div>
       </div>
     )
   }
