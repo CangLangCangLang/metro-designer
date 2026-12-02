@@ -4,9 +4,10 @@ import L from 'leaflet'
 import { useWorkStore } from '../store/workStore'
 import { useUIStore } from '../store/uiStore'
 import { buildRouteGeom, pointAtDistance, type RouteGeom } from './routeGeom'
-import { metersPerPixel } from '../utils/geo'
+import { metersPerPixel, segmentLengthsMeters } from '../utils/geo'
 import { vehicleOf } from '../model/vehicles'
 import { playSound } from '../utils/sound'
+import { speakStation } from '../utils/announce'
 
 /** 时速→屏幕速度换算系数：80km/h 在 1x 播放倍率下约 170px/s（任何缩放级别速度感一致） */
 const PX_PER_KMH = 2.1
@@ -17,6 +18,29 @@ interface TrainRuntime {
   dist: number
   dir: 1 | -1
   lineId: string
+  /** 各站沿线路的累计距离（与 stationNames 对齐，已按实际几何缩放） */
+  stationDist: number[]
+  stationNames: string[]
+}
+
+/** 站点在折线上的位置：用区间里程推算，再按实际几何总长缩放，保证和列车位置对齐 */
+function stationTrack(lineId: string, geom: RouteGeom) {
+  const work = useWorkStore.getState().work
+  const line = work?.lines.find((l) => l.id === lineId)
+  if (!work || !line) return { stationDist: [] as number[], stationNames: [] as string[] }
+  const sts = line.stationIds.map((id) => work.stations[id]).filter(Boolean)
+  const lens = segmentLengthsMeters(line, work.stations)
+  let acc = 0
+  const raw = [0]
+  for (const len of lens) {
+    acc += len
+    raw.push(acc)
+  }
+  const scale = geom.total / (acc || 1)
+  return {
+    stationDist: raw.map((d) => d * scale),
+    stationNames: sts.map((s) => s!.name),
+  }
 }
 
 function trainIcon(color: string, emoji: string) {
@@ -56,9 +80,12 @@ export function TrainLayer() {
       if (geom.total < 1) continue
       const emoji = vehicleOf(line).emoji
       const existing = trains.get(line.id)
+      const track = stationTrack(line.id, geom)
       if (existing) {
         existing.geom = geom
         existing.dist = Math.min(existing.dist, geom.total)
+        existing.stationDist = track.stationDist
+        existing.stationNames = track.stationNames
         existing.marker.setIcon(trainIcon(line.color, emoji))
       } else {
         const marker = L.marker([geom.pts[0].lat, geom.pts[0].lng], {
@@ -76,7 +103,14 @@ export function TrainLayer() {
             }),
           )
         })
-        trains.set(line.id, { marker, geom, dist: 0, dir: 1, lineId: line.id })
+        trains.set(line.id, {
+          marker,
+          geom,
+          dist: 0,
+          dir: 1,
+          lineId: line.id,
+          ...track,
+        })
       }
     }
   }, [work, map])
@@ -100,10 +134,18 @@ export function TrainLayer() {
           // 当前区间时速（可被 segmentSpeeds 覆盖）× 换算系数 × 播放倍率
           const kmh = line.segmentSpeeds?.[segIdx] ?? line.speedKmh ?? 80
           const speed = kmh * PX_PER_KMH * scale * mpp
+          const before = t.dist
+          let wrapped = false
           t.dist += t.dir * speed * dt
           if (line.train.mode === 'loop') {
-            if (t.dist > t.geom.total) t.dist -= t.geom.total
-            if (t.dist < 0) t.dist += t.geom.total
+            if (t.dist > t.geom.total) {
+              t.dist -= t.geom.total
+              wrapped = true
+            }
+            if (t.dist < 0) {
+              t.dist += t.geom.total
+              wrapped = true
+            }
           } else {
             if (t.dist >= t.geom.total) {
               t.dist = t.geom.total
@@ -111,6 +153,21 @@ export function TrainLayer() {
             } else if (t.dist <= 0) {
               t.dist = 0
               t.dir = 1
+            }
+          }
+
+          // 经过中间站时报下一站（首尾站不报，循环掉头那一帧也不报）
+          if (!wrapped && t.stationDist.length >= 2) {
+            for (let i = 1; i < t.stationDist.length - 1; i++) {
+              const d = t.stationDist[i]
+              if (d <= 0 || d >= t.geom.total) continue
+              const crossed =
+                t.dir === 1 ? before < d && t.dist >= d : before > d && t.dist <= d
+              if (!crossed) continue
+              const nextIdx = t.dir === 1 ? i + 1 : i - 1
+              const name = t.stationNames[nextIdx]
+              if (name) speakStation(name)
+              break
             }
           }
           t.marker.setLatLng(latlng)

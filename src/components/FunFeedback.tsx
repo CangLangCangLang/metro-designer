@@ -93,6 +93,44 @@ export function FunFeedback() {
     return unsub
   }, [])
 
+  // 两条线路第一次共用同一个站时庆祝一次（打开旧作品不补放，避免一进来就弹）
+  useEffect(() => {
+    let prevWorkId: string | undefined
+    let prevCounts = new Map<string, number>()
+    let celebrated = new Set<string>()
+
+    const unsub = useWorkStore.subscribe((state) => {
+      const work = state.work
+      if (!work) {
+        prevWorkId = undefined
+        prevCounts = new Map()
+        celebrated = new Set()
+        return
+      }
+      const next = new Map<string, number>()
+      for (const line of work.lines) {
+        for (const id of line.stationIds) next.set(id, (next.get(id) ?? 0) + 1)
+      }
+      if (work.id !== prevWorkId) {
+        prevWorkId = work.id
+        prevCounts = next
+        celebrated = new Set([...next].filter(([, c]) => c >= 2).map(([id]) => id))
+        return
+      }
+      for (const [id, count] of next) {
+        if (count >= 2 && (prevCounts.get(id) ?? 0) < 2 && !celebrated.has(id)) {
+          celebrated.add(id)
+          const name = work.stations[id]?.name ?? '车站'
+          playSound('open')
+          showToast(`${name}变成换乘站啦！`, '🔀')
+        }
+      }
+      prevCounts = next
+    })
+
+    return unsub
+  }, [])
+
   return (
     <>
       <button

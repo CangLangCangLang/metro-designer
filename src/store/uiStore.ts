@@ -7,6 +7,7 @@ const BASE_LAYER_KEY = 'md:baseLayer'
 const TOOLBAR_COLLAPSED_KEY = 'md:toolbarCollapsed'
 const LINE_PANEL_COLLAPSED_KEY = 'md:linePanelCollapsed'
 const MUTED_KEY = 'md:muted'
+const ANNOUNCE_KEY = 'md:announce'
 
 interface UIStore {
   mode: EditMode
@@ -32,6 +33,8 @@ interface UIStore {
   saveStatus: 'saving' | 'saved'
   /** 趣味音效静音开关 */
   muted: boolean
+  /** 列车报站语音：默认关闭，孩子主动打开才念站名 */
+  announceEnabled: boolean
 
   setMode(mode: EditMode): void
   setActiveLine(id: string | null): void
@@ -48,6 +51,7 @@ interface UIStore {
   setLinePanelCollapsed(collapsed: boolean): void
   setSaveStatus(status: 'saving' | 'saved'): void
   setMuted(muted: boolean): void
+  setAnnounceEnabled(enabled: boolean): void
   /** 切换作品/页面时复位瞬态 */
   resetTransient(): void
 }
@@ -69,6 +73,7 @@ export const useUIStore = create<UIStore>((set) => ({
   linePanelCollapsed: localStorage.getItem(LINE_PANEL_COLLAPSED_KEY) !== '0',
   saveStatus: 'saved',
   muted: localStorage.getItem(MUTED_KEY) === '1',
+  announceEnabled: localStorage.getItem(ANNOUNCE_KEY) === '1',
 
   setMode: (mode) => set({ mode, placingStickerEmoji: null }),
   setActiveLine: (id) => set({ activeLineId: id }),
@@ -107,5 +112,9 @@ export const useUIStore = create<UIStore>((set) => ({
   setMuted: (muted) => {
     localStorage.setItem(MUTED_KEY, muted ? '1' : '0')
     set({ muted })
+  },
+  setAnnounceEnabled: (enabled) => {
+    localStorage.setItem(ANNOUNCE_KEY, enabled ? '1' : '0')
+    set({ announceEnabled: enabled })
   },
 }))

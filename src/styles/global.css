@@ -806,6 +806,17 @@ select {
   white-space: nowrap;
 }
 
+.announce-btn {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.announce-on {
+  background: #dff5e4;
+  border-color: #52c41a;
+  color: #237804;
+}
+
 /* ---------- 选中操作栏 ---------- */
 
 .selection-bar {
@@ -1813,6 +1824,164 @@ select {
   height: auto;
 }
 
+.ticket-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text-light);
+}
+
+.ticket-field input,
+.ticket-field select {
+  font: inherit;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+}
+
+.ticket-sheet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 30px;
+  page-break-before: always;
+}
+
+.ticket-card {
+  display: flex;
+  width: 180mm;
+  min-height: 82mm;
+  overflow: hidden;
+  border: 2px dashed #f0a500;
+  border-radius: 12px;
+  background: #fffdf5;
+  color: #333;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.ticket-main {
+  flex: 1;
+  padding: 9mm 10mm;
+}
+
+.ticket-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 4mm;
+  border-bottom: 2px solid #ffe0a3;
+}
+
+.ticket-emoji {
+  font-size: 36px;
+}
+
+.ticket-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.ticket-kicker {
+  font-size: 12px;
+  color: #999;
+}
+
+.ticket-line-name {
+  font-size: 24px;
+  font-weight: 800;
+  color: #d35400;
+}
+
+.ticket-no {
+  font-size: 12px;
+  color: #999;
+  white-space: nowrap;
+}
+
+.ticket-route {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 8mm 0 6mm;
+}
+
+.ticket-stop {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ticket-stop-end {
+  text-align: right;
+}
+
+.ticket-stop-label {
+  font-size: 12px;
+  color: #999;
+}
+
+.ticket-stop strong {
+  font-size: 21px;
+  overflow-wrap: anywhere;
+}
+
+.ticket-stop span:last-child {
+  font-size: 13px;
+  color: #888;
+}
+
+.ticket-arrow {
+  font-size: 30px;
+  color: #f0a500;
+}
+
+.ticket-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 4mm;
+  border-top: 1px dashed #e0c98a;
+  font-size: 13px;
+  color: #666;
+}
+
+.ticket-foot {
+  margin-top: 6mm;
+  font-size: 12px;
+  color: #aaa;
+}
+
+.ticket-stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 34mm;
+  border-left: 2px dashed #f0a500;
+  background: #fff2d8;
+  font-size: 13px;
+  color: #a06a00;
+}
+
+.ticket-stub strong {
+  font-size: 17px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.ticket-empty {
+  font-size: 18px;
+  color: var(--text-light);
+}
+
 @page {
   size: A4;
   margin: 8mm;
@@ -1833,6 +2002,13 @@ select {
     min-height: auto;
     margin: 0;
     box-shadow: none;
+  }
+  .ticket-sheet {
+    page-break-before: always;
+  }
+  .ticket-card {
+    box-shadow: none;
+    max-width: 100%;
   }
 }
 

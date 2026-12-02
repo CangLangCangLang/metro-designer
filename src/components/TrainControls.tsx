@@ -14,6 +14,8 @@ export function TrainControls() {
   const setTrainPlaying = useUIStore((s) => s.setTrainPlaying)
   const trainSpeedScale = useUIStore((s) => s.trainSpeedScale)
   const setTrainSpeedScale = useUIStore((s) => s.setTrainSpeedScale)
+  const announceEnabled = useUIStore((s) => s.announceEnabled)
+  const setAnnounceEnabled = useUIStore((s) => s.setAnnounceEnabled)
 
   if (!work) return null
   const running = work.lines.filter((l) => l.train.enabled)
@@ -40,6 +42,13 @@ export function TrainControls() {
           </button>
         ))}
       </div>
+      <button
+        className={`btn announce-btn ${announceEnabled ? 'announce-on' : ''}`}
+        onClick={() => setAnnounceEnabled(!announceEnabled)}
+        title={announceEnabled ? '关闭报站语音' : '打开报站语音：小火车经过车站时会念出站名'}
+      >
+        {announceEnabled ? '🗣️ 报站开' : '🔈 报站'}
+      </button>
       <span className="train-count">🚂 {running.length} 条线路跑车中</span>
     </div>
   )
