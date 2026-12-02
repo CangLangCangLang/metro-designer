@@ -28,6 +28,12 @@ export function cleanupOrphanStations(work: Work): Work {
   return { ...work, stations }
 }
 
+/** 线路有可渲染路径：至少两站，或一站加末端折点（转折点不算站） */
+export function lineHasRoute(line: Line): boolean {
+  if (line.stationIds.length >= 2) return true
+  return Object.values(line.waypoints ?? {}).some((arr) => arr.length > 0)
+}
+
 /** 线路的站点数（用于图例/索引统计） */
 export function stationCountOf(work: Work): number {
   return Object.keys(work.stations).length

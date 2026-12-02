@@ -39,12 +39,28 @@ export function metersPerPixel(lat: number, zoom: number): number {
 
 /** 线路总长（米）：站间距离累加；曲线模式先平滑采样再累加 */
 export function lineLengthMeters(
-  line: { stationIds: string[]; pathMode?: 'straight' | 'smooth' },
+  line: {
+    stationIds: string[]
+    pathMode?: 'straight' | 'smooth'
+    waypoints?: Record<number, { lat: number; lng: number }[]>
+  },
   stations: Record<string, { lat: number; lng: number }>,
 ): number {
   const raw = line.stationIds
     .map((id) => stations[id])
     .filter((s): s is { lat: number; lng: number } => Boolean(s))
+  const wps = line.waypoints
+  // 有折点时按实际折线量里程，不能只算站间直线
+  if (wps && Object.values(wps).some((arr) => arr.length > 0)) {
+    let total = 0
+    const addChain = (chain: { lat: number; lng: number }[]) => {
+      for (let i = 1; i < chain.length; i++) total += distanceMeters(chain[i - 1], chain[i])
+    }
+    for (let i = 0; i < raw.length - 1; i++) addChain([raw[i], ...(wps[i] ?? []), raw[i + 1]])
+    const tail = wps[raw.length - 1] ?? []
+    if (raw.length > 0 && tail.length) addChain([raw[raw.length - 1], ...tail])
+    return total
+  }
   if (raw.length < 2) return 0
   const pts =
     (line.pathMode ?? 'straight') === 'smooth' && raw.length >= 3
@@ -81,6 +97,7 @@ export const SEG_SPEED_OPTIONS = [0, 40, 60, 80, 100, 120, 200, 300]
 interface LineLike {
   stationIds: string[]
   pathMode?: 'straight' | 'smooth'
+  waypoints?: Record<number, { lat: number; lng: number }[]>
   speedKmh?: number
   segmentSpeeds?: Record<number, number>
   /** 每站停站时长（秒），缺省 30 */
@@ -98,6 +115,16 @@ export function segmentLengthsMeters(
   const segCount = raw.length - 1
   if (segCount < 1) return []
   const lens = new Array<number>(segCount).fill(0)
+  const wps = line.waypoints
+  if (wps && Object.values(wps).some((arr) => arr.length > 0)) {
+    const addChain = (chain: { lat: number; lng: number }[], segIdx: number) => {
+      for (let i = 1; i < chain.length; i++) lens[segIdx] += distanceMeters(chain[i - 1], chain[i])
+    }
+    for (let i = 0; i < segCount; i++) addChain([raw[i], ...(wps[i] ?? []), raw[i + 1]], i)
+    const tail = wps[raw.length - 1] ?? []
+    if (tail.length) addChain([raw[raw.length - 1], ...tail], segCount - 1)
+    return lens
+  }
   if ((line.pathMode ?? 'straight') === 'smooth' && raw.length >= 3) {
     const { points, segOf } = smoothSampleWithSeg(raw.map((s) => ({ x: s.lat, y: s.lng })))
     const pts = points.map((p) => ({ lat: p.x, lng: p.y }))

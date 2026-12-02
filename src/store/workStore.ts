@@ -35,6 +35,29 @@ function reindexSegRecord<T>(
   return next
 }
 
+/** 站点变动时同步平移区间折点：insert=true 为插入站点（key>=k 后移），否则为删除站点（前后两区间合并到 k-1） */
+function reindexWaypoints(
+  rec: Record<number, { lat: number; lng: number }[]> | undefined,
+  k: number,
+  insert = false,
+): Record<number, { lat: number; lng: number }[]> | undefined {
+  if (!rec) return rec
+  const next: Record<number, { lat: number; lng: number }[]> = {}
+  for (const [key, val] of Object.entries(rec)) {
+    let i = Number(key)
+    if (insert) {
+      if (i >= k) i += 1
+      next[i] = val
+      continue
+    }
+    if (i < k - 1) next[i] = val
+    else if (i > k) next[i - 1] = val
+    else if (i === k - 1) next[i] = val
+    else if (i === k) next[k - 1] = [...(next[k - 1] ?? []), ...val]
+  }
+  return Object.keys(next).length > 0 ? next : undefined
+}
+
 /** 在线路 stationIds 的 beforeIndex 处插入 stationId，并同步后移区间记录 */
 function insertIntoLine(line: Line, beforeIndex: number, stationId: string): Line {
   const ids = [...line.stationIds]
@@ -44,6 +67,8 @@ function insertIntoLine(line: Line, beforeIndex: number, stationId: string): Lin
     stationIds: ids,
     segmentSpeeds: shiftSegRecordUp(line.segmentSpeeds, beforeIndex),
     segmentGround: shiftSegRecordUp(line.segmentGround, beforeIndex),
+    segmentPaths: shiftSegRecordUp(line.segmentPaths, beforeIndex),
+    waypoints: reindexWaypoints(line.waypoints, beforeIndex, true),
   }
 }
 
@@ -111,6 +136,10 @@ interface WorkStore {
   // ---- 站点 ----
   /** 向线路末尾追加站点；snapStationId 存在则复用已有站点（形成换乘）。返回站点 id */
   addStation(lineId: string, lat: number, lng: number, snapStationId?: string): string
+  /** 在当前线路末端放一个转折点：只让线拐弯，不算站点、不进时刻表 */
+  addWaypoint(lineId: string, lat: number, lng: number): void
+  /** 把某站从指定线路上改成转折点（若还被其他线路引用，站点本身保留） */
+  convertStationToWaypoint(lineId: string, stationId: string): void
   /** 在线路指定下标前插入站点（新增上一站）；beforeIndex 为插入后该站在 stationIds 的位置。
    *  snapStationId 存在则插入已有站（换乘），否则在 (lat,lng) 新建站。返回站点 id */
   insertStation(
@@ -345,6 +374,44 @@ export const useWorkStore = create<WorkStore>((set, get) => ({
     return station.id
   },
 
+  addWaypoint(lineId, lat, lng) {
+    get().mutate((w) => ({
+      ...w,
+      lines: w.lines.map((l) => {
+        if (l.id !== lineId) return l
+        const key = Math.max(0, l.stationIds.length - 1)
+        const prev = l.waypoints ?? {}
+        return { ...l, waypoints: { ...prev, [key]: [...(prev[key] ?? []), { lat, lng }] } }
+      }),
+    }))
+  },
+
+  convertStationToWaypoint(lineId, stationId) {
+    get().mutate((w) => {
+      const st = w.stations[stationId]
+      if (!st) return w
+      const lines = w.lines.map((l) => {
+        if (l.id !== lineId) return l
+        const idx = l.stationIds.indexOf(stationId)
+        if (idx < 0) return l
+        const waypoints = { ...reindexWaypoints(l.waypoints, idx) }
+        const target = Math.max(0, idx - 1)
+        const arr = waypoints[target] ?? []
+        const wp = { lat: st.lat, lng: st.lng }
+        waypoints[target] = idx === 0 ? [wp, ...arr] : [...arr, wp]
+        return {
+          ...l,
+          stationIds: l.stationIds.filter((id) => id !== stationId),
+          segmentSpeeds: reindexSegRecord(l.segmentSpeeds, idx),
+          segmentGround: reindexSegRecord(l.segmentGround, idx),
+          segmentPaths: reindexSegRecord(l.segmentPaths, idx),
+          waypoints,
+        }
+      })
+      return cleanupOrphanStations({ ...w, lines })
+    })
+  },
+
   renameStation(stationId, name) {
     get().mutate((w) => {
       const st = w.stations[stationId]
@@ -375,6 +442,8 @@ export const useWorkStore = create<WorkStore>((set, get) => ({
           stationIds: l.stationIds.filter((id) => id !== stationId),
           segmentSpeeds: reindexSegRecord(l.segmentSpeeds, idx),
           segmentGround: reindexSegRecord(l.segmentGround, idx),
+          segmentPaths: reindexSegRecord(l.segmentPaths, idx),
+          waypoints: reindexWaypoints(l.waypoints, idx),
         }
       })
       return cleanupOrphanStations({ ...w, lines })
@@ -391,6 +460,8 @@ export const useWorkStore = create<WorkStore>((set, get) => ({
           stationIds: l.stationIds.filter((id) => id !== stationId),
           segmentSpeeds: reindexSegRecord(l.segmentSpeeds, idx),
           segmentGround: reindexSegRecord(l.segmentGround, idx),
+          segmentPaths: reindexSegRecord(l.segmentPaths, idx),
+          waypoints: reindexWaypoints(l.waypoints, idx),
         }
       })
       return cleanupOrphanStations({ ...w, lines })

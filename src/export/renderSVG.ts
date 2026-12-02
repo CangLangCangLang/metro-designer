@@ -1,5 +1,5 @@
 import type { Work } from '../model/types'
-import { isTransfer, stationColor } from '../model/transfer'
+import { isTransfer, lineHasRoute, stationColor } from '../model/transfer'
 import { fitContent, projectMerc, type Pt, type FitTransform } from './project'
 import { smoothPathD, straightPathD } from '../utils/smooth'
 import {
@@ -161,7 +161,7 @@ export function exportWorkToSVG(
     (l) =>
       (!scopeLineIds || scopeLineIds.includes(l.id)) &&
       l.visible &&
-      l.stationIds.length >= 2,
+      lineHasRoute(l),
   )
   const renderStationIds = new Set<string>()
   for (const l of visibleLines) for (const id of l.stationIds) renderStationIds.add(id)
@@ -172,6 +172,12 @@ export function exportWorkToSVG(
     const p = projectMerc(st.lat, st.lng)
     projected.set(st.id, p)
     allPts.push(p)
+  }
+  // 转折点也要进画布范围，否则拐到画布外的线会被裁掉
+  for (const l of visibleLines) {
+    for (const arr of Object.values(l.waypoints ?? {})) {
+      for (const wp of arr) allPts.push(projectMerc(wp.lat, wp.lng))
+    }
   }
   if (options.showStickers) {
     for (const sk of work.stickers) allPts.push(projectMerc(sk.lat, sk.lng))
@@ -327,7 +333,7 @@ export function exportWorkToSVG(
       const first = l.firstTrain ?? DEFAULT_FIRST_TRAIN
       const last = l.lastTrain ?? DEFAULT_LAST_TRAIN
       const parts2: string[] = []
-      if (l.stationIds.length >= 2) {
+      if (lineHasRoute(l)) {
         parts2.push(`全程${formatDuration(tripMinutesWithDwell(l, work.stations))}`)
       }
       parts2.push(`首班 ${first}`, `末班 ${last}`)

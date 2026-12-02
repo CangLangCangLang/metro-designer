@@ -16,9 +16,19 @@ export function UndoToast() {
       timer = window.setTimeout(() => setVisible(false), 4500)
     }
 
+    // 站点 + 转折点都算「刚放下的点」，放错折点也能一键撤销
+    const pointCount = (work: ReturnType<typeof useWorkStore.getState>['work']) => {
+      if (!work) return 0
+      let n = Object.keys(work.stations).length
+      for (const l of work.lines) {
+        for (const arr of Object.values(l.waypoints ?? {})) n += arr.length
+      }
+      return n
+    }
+
     const unsub = useWorkStore.subscribe((state) => {
       const work = state.work
-      const count = work ? Object.keys(work.stations).length : 0
+      const count = pointCount(work)
       if (work?.id !== workId) {
         workId = work?.id
         prevCount = count
@@ -38,7 +48,7 @@ export function UndoToast() {
 
   return (
     <div className="undo-toast">
-      <span>刚放了一个站？</span>
+      <span>刚放了一个点？</span>
       <button
         className="btn btn-sm btn-primary"
         onClick={() => {

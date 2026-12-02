@@ -21,12 +21,30 @@ export function lineSegments(line: Line, stations: Record<string, Station>): Seg
   const raw = line.stationIds
     .map((id) => stations[id])
     .filter((s): s is Station => Boolean(s))
-  if (raw.length < 2) return []
+  const wps = line.waypoints
+  // 只有一个站但有末端折点时也要渲染（线从站拐出去）
+  if (raw.length < 2 && !(wps?.[Math.max(0, raw.length - 1)]?.length ?? 0)) return []
 
   const defaultG: Ground = line.defaultGround ?? 'ground'
   const groundAt = (i: number): Ground => line.segmentGround?.[i] ?? defaultG
 
-  if ((line.pathMode ?? 'straight') === 'smooth' && raw.length >= 3) {
+  // 纯折点线路（还没放站）：直接按放置顺序连成一段折线
+  if (raw.length === 0) {
+    const all = Object.values(wps ?? {}).flat()
+    if (all.length < 2) return []
+    return [
+      {
+        segIdx: 0,
+        pts: all.map((p) => [p.lat, p.lng] as [number, number]),
+        ground: groundAt(0),
+      },
+    ]
+  }
+
+  const hasWaypoints = !!wps && Object.values(wps).some((arr) => arr.length > 0)
+
+  // 有转折点时必须走折线分支：平滑曲线会绕过折点，不能保留拐角
+  if ((line.pathMode ?? 'straight') === 'smooth' && raw.length >= 3 && !hasWaypoints) {
     const { points, segOf } = smoothSampleWithSeg(raw.map((s) => ({ x: s.lat, y: s.lng })))
     const parts: SegPart[] = []
     let cur: [number, number][] = [[points[0].x, points[0].y]]
@@ -49,13 +67,26 @@ export function lineSegments(line: Line, stations: Record<string, Station>): Seg
 
   const parts: SegPart[] = []
   for (let i = 0; i < raw.length - 1; i++) {
+    const mid = (wps?.[i] ?? []).map((p) => [p.lat, p.lng] as [number, number])
     parts.push({
       segIdx: i,
       pts: [
         [raw[i].lat, raw[i].lng],
+        ...mid,
         [raw[i + 1].lat, raw[i + 1].lng],
       ],
       ground: groundAt(i),
+    })
+  }
+
+  // 末端折点：最后一个站之后的延伸，归到最后一个区间（共用它的时速/地上地下）
+  const tail = wps?.[raw.length - 1] ?? []
+  if (tail.length > 0 && raw.length >= 1) {
+    const last = raw[raw.length - 1]
+    parts.push({
+      segIdx: Math.max(0, raw.length - 2),
+      pts: [[last.lat, last.lng], ...tail.map((p) => [p.lat, p.lng] as [number, number])],
+      ground: groundAt(Math.max(0, raw.length - 2)),
     })
   }
 

@@ -2190,6 +2190,11 @@ select {
   white-space: nowrap;
 }
 
+.waypoint-btn {
+  white-space: nowrap;
+  background: rgba(124, 77, 255, 0.12);
+}
+
 .undo-toast {
   position: fixed;
   bottom: 130px;

@@ -35,6 +35,7 @@ export function SelectionBar() {
   const work = useWorkStore((s) => s.work)
   const renameStation = useWorkStore((s) => s.renameStation)
   const deleteStation = useWorkStore((s) => s.deleteStation)
+  const convertStationToWaypoint = useWorkStore((s) => s.convertStationToWaypoint)
   const updateSticker = useWorkStore((s) => s.updateSticker)
   const deleteSticker = useWorkStore((s) => s.deleteSticker)
   const deleteFreehand = useWorkStore((s) => s.deleteFreehand)
@@ -115,6 +116,22 @@ export function SelectionBar() {
         >
           🎲 起名
         </button>
+
+        {!isTransferStation &&
+          lines.length === 1 &&
+          lines[0].stationIds.indexOf(station.id) > 0 &&
+          lines[0].stationIds.indexOf(station.id) < lines[0].stationIds.length - 1 && (
+            <button
+              className="btn btn-sm waypoint-btn"
+              title="把这个中间站变成转折点：线在这里拐弯，但不算站点、不进时刻表"
+              onClick={() => {
+                convertStationToWaypoint(lines[0].id, station.id)
+                selectStation(null)
+              }}
+            >
+              ⤴️ 变转折
+            </button>
+          )}
 
         {isTransferStation && (
           <span className="transfer-badge" title="这是换乘站，同时属于多条线路">

@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 
-/** browse=浏览(锁定防误触) draw=画线(点击放站) adjust=调整(站点可拖) freehand=自由画笔(手动画线) */
-export type EditMode = 'browse' | 'draw' | 'adjust' | 'freehand'
+/** browse=浏览(锁定防误触) draw=画线(点击放站) waypoint=转折(点地图放折点，不算站) adjust=调整(站点可拖) freehand=自由画笔(手动画线) */
+export type EditMode = 'browse' | 'draw' | 'waypoint' | 'adjust' | 'freehand'
 
 const BASE_LAYER_KEY = 'md:baseLayer'
 const TOOLBAR_COLLAPSED_KEY = 'md:toolbarCollapsed'

@@ -4,6 +4,7 @@ import type { Work } from '../model/types'
 import { lineSegments } from '../utils/lineSegments'
 import { useWorkStore } from '../store/workStore'
 import { useUIStore } from '../store/uiStore'
+import { lineHasRoute } from '../model/transfer'
 import { vehicleOf } from '../model/vehicles'
 
 /**
@@ -20,7 +21,7 @@ export function LineLayer({ work }: { work: Work }) {
   return (
     <>
       {work.lines
-        .filter((l) => l.visible && l.stationIds.length >= 2)
+        .filter((l) => l.visible && lineHasRoute(l))
         .map((line) => {
           const parts = lineSegments(line, work.stations)
           if (parts.length === 0) return null

@@ -34,6 +34,17 @@ function MapEvents() {
         return
       }
 
+      // 转折模式：在当前线路末端放折点，只让线拐弯，不算站点
+      if (ui.mode === 'waypoint') {
+        let lineId = ui.activeLineId
+        if (!lineId) {
+          lineId = useWorkStore.getState().addLine()
+          useUIStore.getState().setActiveLine(lineId)
+        }
+        useWorkStore.getState().addWaypoint(lineId, e.latlng.lat, e.latlng.lng)
+        return
+      }
+
       // 画线模式：点击放站（自动吸附到附近他线站点形成换乘）
       if (ui.mode === 'draw') {
         let lineId = ui.activeLineId
@@ -43,7 +54,9 @@ function MapEvents() {
           useUIStore.getState().setActiveLine(lineId)
         }
         const snap = findSnapStation(map, work, e.latlng, [lineId])
-        addStation(lineId, e.latlng.lat, e.latlng.lng, snap?.id)
+        const placedId = addStation(lineId, e.latlng.lat, e.latlng.lng, snap?.id)
+        // 自动选中刚放的点，孩子可以当场把它改成转折点
+        if (placedId) useUIStore.getState().selectStation(placedId)
         window.dispatchEvent(
           new CustomEvent<{ latlng: L.LatLng }>('md:station-added', { detail: { latlng: e.latlng } }),
         )

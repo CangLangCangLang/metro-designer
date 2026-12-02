@@ -8,6 +8,7 @@ import { ExportDialog } from './ExportDialog'
 
 const MODES: { key: EditMode; emoji: string; label: string; hint: string }[] = [
   { key: 'draw', emoji: '✏️', label: '画线', hint: '点地图就能放车站' },
+  { key: 'waypoint', emoji: '⤴️', label: '转折', hint: '点地图放折点，只拐弯不算站' },
   { key: 'freehand', emoji: '🖌️', label: '画笔', hint: '按住拖动，自由画线' },
   { key: 'adjust', emoji: '✋', label: '调整', hint: '可以拖动车站和贴纸' },
   { key: 'browse', emoji: '🔒', label: '看看', hint: '锁定，不怕误碰' },
